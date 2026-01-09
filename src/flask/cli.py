@@ -711,12 +711,10 @@ class CertParamType(click.ParamType):
 
             if value == "adhoc":
                 try:
-                    import cryptography  # noqa: F401
+                    import OpenSSL  # noqa: F401
                 except ImportError:
                     raise click.BadParameter(
-                        "Using ad-hoc certificates requires the cryptography library.",
-                        ctx,
-                        param,
+                        "Using ad-hoc certificates requires pyOpenSSL.", ctx, param
                     )
 
                 return value
@@ -735,7 +733,7 @@ def _validate_key(ctx, param, value):
     """
     cert = ctx.params.get("cert")
     is_adhoc = cert == "adhoc"
-    is_context = ssl and isinstance(cert, ssl.SSLContext)
+    is_context = isinstance(cert, ssl.SSLContext)
 
     if value is not None:
         if is_adhoc:
