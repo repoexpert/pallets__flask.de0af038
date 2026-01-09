@@ -244,35 +244,27 @@ class Blueprint(Scaffold):
                 endpoint="static",
             )
 
-        # Merge app and self dictionaries.
-        def merge_dict_lists(self_dict, app_dict):
-            """Merges self_dict into app_dict. Replaces None keys with self.name.
-            Values of dict must be lists.
-            """
-            for key, values in self_dict.items():
-                key = self.name if key is None else f"{self.name}.{key}"
-                app_dict.setdefault(key, []).extend(values)
+        # Merge blueprint data into parent.
+        if first_registration:
 
-        def merge_dict_nested(self_dict, app_dict):
-            """Merges self_dict into app_dict. Replaces None keys with self.name.
-            Values of dict must be dict.
-            """
-            for key, value in self_dict.items():
-                key = self.name if key is None else f"{self.name}.{key}"
-                app_dict[key] = value
+            def extend(bp_dict, parent_dict):
+                for key, values in bp_dict.items():
+                    key = self.name if key is None else f"{self.name}.{key}"
+                    parent_dict[key].extend(values)
 
-        app.view_functions.update(self.view_functions)
+            def update(bp_dict, parent_dict):
+                for key, value in bp_dict.items():
+                    key = self.name if key is None else f"{self.name}.{key}"
+                    parent_dict[key] = value
 
-        merge_dict_lists(self.before_request_funcs, app.before_request_funcs)
-        merge_dict_lists(self.after_request_funcs, app.after_request_funcs)
-        merge_dict_lists(self.teardown_request_funcs, app.teardown_request_funcs)
-        merge_dict_lists(self.url_default_functions, app.url_default_functions)
-        merge_dict_lists(self.url_value_preprocessors, app.url_value_preprocessors)
-        merge_dict_lists(
-            self.template_context_processors, app.template_context_processors
-        )
-
-        merge_dict_nested(self.error_handler_spec, app.error_handler_spec)
+            app.view_functions.update(self.view_functions)
+            extend(self.before_request_funcs, app.before_request_funcs)
+            extend(self.after_request_funcs, app.after_request_funcs)
+            extend(self.teardown_request_funcs, app.teardown_request_funcs)
+            extend(self.url_default_functions, app.url_default_functions)
+            extend(self.url_value_preprocessors, app.url_value_preprocessors)
+            extend(self.template_context_processors, app.template_context_processors)
+            update(self.error_handler_spec, app.error_handler_spec)
 
         for deferred in self.deferred_functions:
             deferred(state)
