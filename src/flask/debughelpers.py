@@ -152,7 +152,7 @@ def explain_template_loading_attempts(app, template, attempts):
             f" to the blueprint {blueprint!r}."
         )
         info.append("  Maybe you did not place a template in the right folder?")
-        info.append("  See https://flask.palletsprojects.com/blueprints/#templates")
+        info.append("  See http://flask.pocoo.org/docs/blueprints/#templates")
 
     app.logger.info("\n".join(info))
 
