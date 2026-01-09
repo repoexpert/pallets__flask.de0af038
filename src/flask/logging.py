@@ -47,10 +47,7 @@ default_handler.setFormatter(
 
 
 def create_logger(app):
-    """Get the Flask app's logger and configure it if needed.
-
-    The logger name will be the same as
-    :attr:`app.import_name <flask.Flask.name>`.
+    """Get the ``'flask.app'`` logger and configure it if needed.
 
     When :attr:`~flask.Flask.debug` is enabled, set the logger level to
     :data:`logging.DEBUG` if it is not set.
@@ -59,9 +56,9 @@ def create_logger(app):
     :class:`~logging.StreamHandler` for
     :func:`~flask.logging.wsgi_errors_stream` with a basic format.
     """
-    logger = logging.getLogger(app.name)
+    logger = logging.getLogger("flask.app")
 
-    if app.debug and not logger.level:
+    if app.debug and logger.level == logging.NOTSET:
         logger.setLevel(logging.DEBUG)
 
     if not has_level_handler(logger):
